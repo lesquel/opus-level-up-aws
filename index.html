@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level up en AWS sin gastar un dólar · Miquel Muñiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#1A0B2E; --night2:#2B0F4C; --panel:#2A1450;
+  --cream:#FFF1E6; --soft:#D9C6E8; --mute:#9C86B8;
+  --pink:#FF3D8B; --orange:#FFA23A; --cyan:#3EF2FF; --yellow:#FFE08A;
+  --display:'Anton', Impact, 'Arial Narrow', sans-serif;
+  --text:'Rubik', Arial, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0B0414;overflow:hidden}
+body{font-family:var(--text);color:var(--cream);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+
+/* ---------- stage (1920x1080 scaled to fit) ---------- */
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1920px;height:1080px;flex:none;transform-origin:center center;overflow:hidden;background:var(--night)}
+
+.slide{position:absolute;inset:0;padding:120px 128px 150px;display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transition:opacity .5s ease, visibility 0s linear .5s;
+  background:linear-gradient(180deg,#1A0B2E 0%,#2B0F4C 100%)}
+.slide.active{opacity:1;visibility:visible;transition:opacity .5s ease, visibility 0s}
+.slide > .content{position:relative;z-index:3;display:flex;flex-direction:column;height:100%}
+
+/* ---------- backgrounds ---------- */
+.sunset{background:linear-gradient(180deg,#1E0838 0%,#4A1561 38%,#A42A70 66%,#F06A55 88%,#FF9A4A 100%)}
+.accent{background:radial-gradient(circle at 75% 40%,#FF6FA8 0%,#FF3D8B 45%,#C81E68 100%);color:var(--night)}
+
+.stars{position:absolute;inset:0;z-index:0;opacity:.7;
+  background-image:
+   radial-gradient(2px 2px at 120px 90px,#fff,transparent),
+   radial-gradient(1.5px 1.5px at 420px 210px,#fff,transparent),
+   radial-gradient(2px 2px at 760px 60px,#fff,transparent),
+   radial-gradient(1.5px 1.5px at 1100px 160px,#fff,transparent),
+   radial-gradient(2px 2px at 1460px 80px,#fff,transparent),
+   radial-gradient(1.5px 1.5px at 1780px 220px,#fff,transparent),
+   radial-gradient(1.5px 1.5px at 300px 380px,#fff,transparent),
+   radial-gradient(2px 2px at 1650px 400px,#fff,transparent),
+   radial-gradient(1.5px 1.5px at 980px 330px,#fff,transparent);
+  animation:twinkle 4s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.35}to{opacity:.8}}
+
+.floor{position:absolute;left:-50%;width:200%;bottom:0;height:380px;z-index:1;
+  background-image:linear-gradient(#FF3D8B 2px,transparent 2px),linear-gradient(90deg,#FF3D8B 2px,transparent 2px);
+  background-size:90px 90px;transform:perspective(380px) rotateX(62deg);transform-origin:50% 0;
+  opacity:.28;animation:floor 1.6s linear infinite;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 60%);mask-image:linear-gradient(180deg,transparent 0%,#000 60%)}
+@keyframes floor{from{background-position:0 0}to{background-position:0 90px}}
+.sunset .floor{opacity:.55;height:300px;background-color:#1A0B2E;-webkit-mask-image:none;mask-image:none}
+
+.sun{position:absolute;z-index:1;border-radius:50%;
+  background:linear-gradient(180deg,#FFE08A 0%,#FF8A4C 55%,#FF3D8B 100%);
+  -webkit-mask-image:linear-gradient(180deg,#000 0 52%,transparent 52% 55%,#000 55% 62%,transparent 62% 66%,#000 66% 72%,transparent 72% 77%,#000 77% 82%,transparent 82% 88%,#000 88% 92%,transparent 92%);
+          mask-image:linear-gradient(180deg,#000 0 52%,transparent 52% 55%,#000 55% 62%,transparent 62% 66%,#000 66% 72%,transparent 72% 77%,#000 77% 82%,transparent 82% 88%,#000 88% 92%,transparent 92%);
+  box-shadow:0 0 120px 30px rgba(255,61,139,.35);animation:sunrise 1.4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes sunrise{from{transform:translateY(120px);opacity:0}to{transform:translateY(0);opacity:1}}
+.slide:not(.active) .sun{animation:none}
+
+.skyline{position:absolute;z-index:1;bottom:300px;right:0;width:1100px;height:300px}
+.palm{position:absolute;z-index:2;bottom:0;fill:#12061C;transform-origin:50% 100%;animation:sway 6s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
+.palm.flip{animation-name:swayflip}
+@keyframes swayflip{from{transform:scaleX(-1) rotate(-1.5deg)}to{transform:scaleX(-1) rotate(1.5deg)}}
+
+.scan{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:.06;
+  background:repeating-linear-gradient(0deg,#000 0 2px,transparent 2px 4px)}
+
+/* ---------- type ---------- */
+.eyebrow{font-weight:700;font-size:28px;letter-spacing:6px;text-transform:uppercase;color:var(--cyan)}
+.title{font-family:var(--display);font-weight:400;font-size:104px;line-height:1.02;text-transform:uppercase;
+  color:var(--cream);text-shadow:6px 6px 0 var(--pink), 0 0 40px rgba(255,61,139,.45);transform:skewX(-6deg);transform-origin:left}
+.mega{font-family:var(--display);font-weight:400;font-size:190px;line-height:.92;text-transform:uppercase;color:var(--cream);
+  text-shadow:8px 8px 0 var(--pink), 0 0 60px rgba(255,61,139,.55);transform:skewX(-6deg);transform-origin:left}
+.big{font-family:var(--display);font-size:60px;line-height:1.08;text-transform:uppercase}
+.lead{font-size:40px;line-height:1.32;color:var(--soft)}
+.body{font-size:32px;line-height:1.42;color:var(--soft)}
+.small{font-size:26px;line-height:1.42;color:var(--soft)}
+.pink{color:var(--pink)} .cyan{color:var(--cyan)} .orange{color:var(--orange)} .cream{color:var(--cream)}
+b{color:var(--cream);font-weight:700}
+.bar{width:180px;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--pink),var(--orange));margin-top:8px}
+
+.pill{display:inline-block;font-family:var(--display);font-size:58px;line-height:1.1;text-transform:uppercase;
+  background:var(--pink);color:var(--night);padding:8px 34px 14px;border-radius:10px;transform:skewX(-6deg);
+  box-shadow:0 0 40px rgba(255,61,139,.6)}
+.tag{display:inline-block;font-weight:800;font-size:22px;letter-spacing:3px;text-transform:uppercase;padding:7px 18px;border-radius:999px;white-space:nowrap}
+.t-done{background:var(--cyan);color:var(--night)}
+.t-wip{background:var(--orange);color:var(--night)}
+.t-queue{background:#3D1F66;color:var(--cream);border:2px solid #8C6BB8}
+
+/* ---------- blocks ---------- */
+.head{display:flex;flex-direction:column;gap:18px;margin-bottom:56px}
+.row{display:flex;gap:36px}
+.col{display:flex;flex-direction:column;gap:24px}
+.grow{flex:1}
+.card{background:rgba(42,20,80,.85);border:2px solid var(--pink);border-radius:24px;padding:38px;display:flex;flex-direction:column;gap:16px;
+  box-shadow:0 0 0 1px rgba(255,61,139,.15),0 20px 60px rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+.card.c-cyan{border-color:var(--cyan)} .card.c-orange{border-color:var(--orange)} .card.c-soft{border-color:#8C6BB8}
+.card-num{font-family:var(--display);font-size:92px;line-height:1;color:var(--pink)}
+.card-title{font-family:var(--display);font-size:48px;line-height:1.08;text-transform:uppercase;color:var(--cream)}
+.card-body{font-size:30px;line-height:1.4;color:var(--soft)}
+.card-meta{font-size:26px;line-height:1.4;color:var(--cyan);font-weight:500}
+
+.qr{background:var(--cream);border-radius:24px;padding:26px;display:flex;flex-direction:column;align-items:center;gap:14px;
+  text-decoration:none;box-shadow:0 0 50px rgba(62,242,255,.35);transition:transform .2s}
+.qr:hover{transform:translateY(-6px)}
+.qr svg{display:block}
+.qr-label{font-family:var(--display);font-size:38px;line-height:1.1;text-transform:uppercase;color:var(--night);text-align:center}
+.qr-url{font-size:24px;font-weight:700;color:#7A1D6E;text-align:center}
+
+/* ---------- entry animations (play every time a slide becomes active) ---------- */
+.a{opacity:0}
+.active .a{animation:rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0) * 120ms + 150ms)}
+.active .a.pop{animation-name:pop}
+.active .a.left{animation-name:fromleft}
+.active .a.glitch{animation-name:glitch;animation-duration:.9s}
+@keyframes rise{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.7)}70%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
+@keyframes fromleft{from{opacity:0;transform:translateX(-90px)}to{opacity:1;transform:none}}
+@keyframes glitch{
+  0%{opacity:0;transform:translateX(-30px);filter:hue-rotate(90deg)}
+  30%{opacity:1;transform:translateX(12px)}
+  45%{transform:translateX(-6px);filter:hue-rotate(-60deg)}
+  60%{transform:translateX(3px);filter:none}
+  100%{opacity:1;transform:none}}
+
+/* reveal steps (advance with → before moving to next slide) */
+.step{opacity:0;transform:translateY(30px) scale(.96);transition:opacity .45s ease, transform .45s cubic-bezier(.2,.7,.2,1)}
+.step.shown{opacity:1;transform:none}
+
+/* XP bar */
+.xp{position:relative;height:28px;border-radius:14px;background:#3D1F66;overflow:hidden;border:2px solid #8C6BB8}
+.xp > i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:14px;background:linear-gradient(90deg,var(--cyan),var(--pink),var(--orange))}
+.active .xp > i{animation:fill 2.2s cubic-bezier(.3,.6,.2,1) .6s forwards}
+@keyframes fill{to{width:100%}}
+
+/* typewriter */
+.type{display:inline-block;white-space:nowrap;clip-path:inset(0 100% 0 0)}
+.active .type{animation:typing 1.6s steps(38,end) .4s forwards}
+@keyframes typing{to{clip-path:inset(0 0 0 0)}}
+
+/* ---------- HUD ---------- */
+#hud{position:absolute;left:128px;right:128px;bottom:54px;z-index:6;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+#hud .brand{font-size:22px;letter-spacing:5px;text-transform:uppercase;color:var(--mute);font-weight:500}
+#hud .count{font-family:var(--display);font-size:30px;color:var(--pink);letter-spacing:2px}
+#progress{position:absolute;left:0;top:0;height:6px;z-index:7;background:linear-gradient(90deg,var(--cyan),var(--pink),var(--orange));transition:width .5s ease}
+#stage.on-accent #hud .brand{color:#5A0E35} #stage.on-accent #hud .count{color:var(--night)}
+#help{position:fixed;right:18px;bottom:14px;font:500 13px var(--text);color:#7a6a92;opacity:.7}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:1ms !important;animation-iteration-count:1 !important;transition-duration:1ms !important}
+}
+</style>
+</head>
+<body>
+
+<!-- reusable shapes -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="palm" viewBox="-180 -720 540 720">
+      <path d="M0 0 C 10 -200, 40 -400, 90 -560" stroke="#12061C" stroke-width="24" fill="none" stroke-linecap="round"/>
+      <path d="M90 -560 C 180 -620, 280 -600, 340 -520 C 260 -570, 180 -575, 90 -560Z"/>
+      <path d="M90 -560 C 0 -640, -100 -620, -160 -540 C -80 -590, 10 -590, 90 -560Z"/>
+      <path d="M90 -560 C 130 -660, 220 -700, 300 -680 C 220 -660, 150 -620, 90 -560Z"/>
+      <path d="M90 -560 C 50 -670, -30 -710, -110 -690 C -30 -670, 30 -630, 90 -560Z"/>
+      <path d="M90 -560 C 160 -560, 230 -500, 250 -420 C 200 -490, 150 -530, 90 -560Z"/>
+      <path d="M90 -560 C 20 -550, -50 -490, -70 -410 C -20 -480, 30 -530, 90 -560Z"/>
+    </symbol>
+    <symbol id="skyline" viewBox="0 0 1100 300">
+      <g fill="#3A1557">
+        <rect x="0" y="120" width="70" height="180"/><rect x="80" y="180" width="50" height="120"/>
+        <rect x="140" y="60" width="60" height="240"/><rect x="150" y="30" width="6" height="30"/>
+        <rect x="560" y="80" width="80" height="220"/><rect x="650" y="160" width="60" height="140"/>
+        <rect x="720" y="20" width="90" height="280"/><rect x="760" y="0" width="8" height="20"/>
+        <rect x="820" y="140" width="70" height="160"/><rect x="900" y="90" width="80" height="210"/>
+        <rect x="990" y="170" width="110" height="130"/>
+      </g>
+      <g fill="#FF8AB8" opacity=".55">
+        <rect x="160" y="90" width="8" height="8"/><rect x="176" y="120" width="8" height="8"/><rect x="740" y="60" width="8" height="8"/>
+        <rect x="770" y="100" width="8" height="8"/><rect x="740" y="140" width="8" height="8"/><rect x="920" y="130" width="8" height="8"/>
+        <rect x="580" y="120" width="8" height="8"/><rect x="600" y="160" width="8" height="8"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="viewport">
+<div id="stage">
+<div id="progress"></div>
+
+<!-- 1 · COVER -->
+<section class="slide sunset" data-accent="0">
+  <div class="stars"></div>
+  <div class="sun" style="left:1050px;top:250px;width:600px;height:600px"></div>
+  <svg class="skyline" style="bottom:300px"><use href="#skyline"/></svg>
+  <div class="floor"></div>
+  <svg class="palm" style="left:1480px;width:560px;height:740px"><use href="#palm"/></svg>
+  <svg class="palm flip" style="left:1700px;width:440px;height:580px;animation-delay:-2s"><use href="#palm"/></svg>
+  <svg class="palm" style="left:1330px;width:300px;height:400px;bottom:40px;animation-delay:-4s"><use href="#palm"/></svg>
+  <div class="content">
+    <p class="eyebrow a" style="--d:0">AI Stream Talks · Club IA ULEAM</p>
+    <h1 class="mega a glitch" style="--d:1;margin-top:28px">Level up<br>en AWS</h1>
+    <div class="a pop" style="--d:3;margin-top:36px"><span class="pill">sin gastar un dólar</span></div>
+    <div class="grow"></div>
+    <div class="a left" style="--d:5">
+      <p class="big">Miquel Muñiz</p>
+      <p class="body cream" style="margin-top:6px">Líder AWS · Club IA ULEAM</p>
+      <p class="small cyan" style="font-weight:700;letter-spacing:4px;margin-top:6px">SÁBADO 28 DE NOVIEMBRE</p>
+      <p class="small cream" style="margin-top:6px;letter-spacing:2px">opus-level-up-aws.vercel.app</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · PLAYER 1 -->
+<section class="slide">
+  <div class="stars"></div><div class="floor"></div>
+  <div class="content">
+    <div class="row" style="gap:80px;height:100%">
+      <div class="col" style="width:620px">
+        <p class="eyebrow a" style="--d:0">Player 1</p>
+        <h2 class="title a left" style="--d:1">Miquel<br>Muñiz</h2>
+        <div class="bar a" style="--d:2"></div>
+        <p class="lead a" style="--d:3">Líder AWS del Club IA ULEAM.<br>Este es mi <b>inventario real</b> en AWS Skill Builder.</p>
+      </div>
+      <div class="col grow" style="gap:18px;justify-content:center">
+        <div class="card c-cyan a left" style="--d:2;flex-direction:row;align-items:center;gap:26px;padding:26px 32px">
+          <span class="tag t-done">✓ Completada</span>
+          <div><p class="body cream" style="font-weight:700">AWS Agentic AI Demonstrated</p><p class="small">Microcredencial</p></div>
+        </div>
+        <div class="card c-orange a left" style="--d:3;flex-direction:row;align-items:center;gap:26px;padding:26px 32px">
+          <span class="tag t-wip">En curso</span>
+          <div><p class="body cream" style="font-weight:700">AWS Serverless Demonstrated</p><p class="small">Microcredencial</p></div>
+        </div>
+        <div class="card c-soft a left" style="--d:4;flex-direction:row;align-items:center;gap:26px;padding:26px 32px">
+          <span class="tag t-queue">En cola</span>
+          <div><p class="body cream" style="font-weight:700">Data Lakehouse · Data Visualization</p><p class="small">Microcredenciales</p></div>
+        </div>
+        <div class="card c-soft a left" style="--d:5;flex-direction:row;align-items:center;gap:26px;padding:26px 32px">
+          <span class="tag t-queue">En cola</span>
+          <div><p class="body cream" style="font-weight:700">SimuLearn: Cloud Practitioner · AI Practitioner</p><p class="small">Simulador</p></div>
+        </div>
+        <div class="card c-soft a left" style="--d:6;flex-direction:row;align-items:center;gap:26px;padding:26px 32px">
+          <span class="tag t-queue">En cola</span>
+          <div><p class="body cream" style="font-weight:700">Cloud Quest: Cloud Practitioner · GenAI Practitioner</p><p class="small">Juego</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · EL MITO -->
+<section class="slide">
+  <div class="stars"></div><div class="floor"></div>
+  <div class="content">
+    <p class="eyebrow a" style="--d:0">Misión 1 · El mito</p>
+    <p class="lead cream a" style="--d:1;margin-top:28px;font-size:52px;font-weight:700">
+      <span class="type" style="--ch:38">“¿Terminas Skill Builder y te regalan</span><br>
+      <span class="a" style="--d:12">la certificación?”</span></p>
+    <div class="step" style="margin-top:40px">
+      <p class="mega pink" style="font-size:200px;color:var(--pink);text-shadow:8px 8px 0 #12061C,0 0 60px rgba(255,61,139,.6)">NO.</p>
+    </div>
+    <div class="step row" style="margin-top:30px">
+      <div class="card c-cyan grow">
+        <p class="card-title">Badge / microcredencial</p>
+        <p class="card-body"><b>Gratis.</b> Demuestra práctica real. Va a tu CV y LinkedIn vía Credly.</p>
+      </div>
+      <div class="card c-orange grow">
+        <p class="card-title">Certificación oficial</p>
+        <p class="card-body">Examen supervisado, <b>~$100</b>. Pero hay formas de conseguir el <b>voucher gratis</b>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · EL MAPA -->
+<section class="slide">
+  <div class="stars"></div><div class="floor"></div>
+  <div class="content">
+    <div class="head">
+      <p class="eyebrow a" style="--d:0">El mapa</p>
+      <h2 class="title a left" style="--d:1">Tres niveles y un jefe final</h2>
+      <div class="bar a" style="--d:2"></div>
+    </div>
+    <div class="row" style="gap:28px">
+      <div class="card c-cyan grow a pop" style="--d:3"><p class="card-num" style="color:var(--cyan)">01</p><p class="card-title">Se juega</p><p class="card-body">Cloud Quest<br>Card Clash</p></div>
+      <div class="card grow a pop" style="--d:4"><p class="card-num">02</p><p class="card-title">Se construye</p><p class="card-body">SimuLearn<br>Knowledge badges</p></div>
+      <div class="card c-orange grow a pop" style="--d:5"><p class="card-num" style="color:var(--orange)">03</p><p class="card-title">Se demuestra</p><p class="card-body">Microcredenciales</p></div>
+      <div class="card grow a pop" style="--d:6;background:linear-gradient(160deg,#FF3D8B,#C81E68);border-color:#FFE08A">
+        <p class="card-num" style="color:var(--night)">★</p><p class="card-title" style="color:var(--night)">Jefe final</p><p class="card-body" style="color:#2B0F4C;font-weight:500">El voucher de certificación</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · SE JUEGA -->
+<section class="slide">
+  <div class="stars"></div><div class="floor"></div>
+  <div class="content">
+    <div class="head">
+      <p class="eyebrow a" style="--d:0">Nivel 01</p>
+      <h2 class="title a left" style="--d:1">Se juega</h2>
+      <div class="bar a" style="--d:2"></div>
+    </div>
+    <div class="row">
+      <div class="card c-cyan grow a" style="--d:3">
+        <span class="tag t-done" style="align-self:flex-start">Roles gratis</span>
+        <p class="card-title">AWS Cloud Quest</p>
+        <p class="card-body">Un juego de rol en una ciudad virtual: resuelves problemas de sus habitantes construyendo soluciones en una <b>consola AWS real</b>.</p>
+        <p class="card-meta">Gratis: Cloud Practitioner y Generative AI Practitioner (~10 h) → badge en Credly</p>
+      </div>
+      <div class="card grow a" style="--d:4">
+        <span class="tag t-done" style="align-self:flex-start">Gratis</span>
+        <p class="card-title">AWS Card Clash</p>
+        <p class="card-body">Juego de cartas de arquitectura, pensado para el celular. Diseñas soluciones combinando servicios.</p>
+        <p class="card-meta">Tiene concursos por tiempo limitado con premios</p>
+      </div>
+    </div>
+    <p class="small a" style="--d:6;margin-top:28px">⚠ “Practitioner” en Cloud Quest es el nombre del <b>rol</b>, no la certificación.</p>
+  </div>
+</section>
+
+<!-- 6 · SE CONSTRUYE -->
+<section class="slide">
+  <div class="stars"></div><div class="floor"></div>
+  <div class="content">
+    <div class="head">
+      <p class="eyebrow a" style="--d:0">Nivel 02</p>
+      <h2 class="title a left" style="--d:1">Se construye</h2>
+      <div class="bar a" style="--d:2"></div>
+    </div>
+    <div class="row" style="align-items:stretch">
+      <div class="card grow a" style="--d:3;flex:1.3">
+        <p class="card-title">AWS SimuLearn</p>
+        <p class="card-body">Un “cliente” simulado con IA generativa te cuenta su problema. Tú lo entiendes, diseñas la solución y la construyes en un <b>lab guiado</b>.</p>
+        <div class="row" style="gap:20px;align-items:center;margin-top:8px">
+          <p class="card-num" style="font-size:120px"><span class="count" data-to="2">0</span></p>
+          <p class="card-meta" style="font-size:30px">learning plans con badge <b>gratis</b>:<br>Cloud Practitioner y AI Practitioner</p>
+        </div>
+      </div>
+      <div class="card c-cyan grow a" style="--d:4">
+        <p class="card-title">Knowledge badges</p>
+        <p class="card-body">Completas un learning plan gratuito y apruebas la evaluación.</p>
+        <p class="card-num" style="color:var(--cyan);font-size:120px"><span class="count" data-to="80">0</span>%</p>
+        <p class="card-meta">nota mínima para llevarte el badge</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · SE DEMUESTRA -->
+<section class="slide">
+  <div class="stars"></div><div class="floor"></div>
+  <div class="content">
+    <div class="head">
+      <p class="eyebrow a" style="--d:0">Nivel 03</p>
+      <h2 class="title a left" style="--d:1">Se demuestra</h2>
+      <div class="bar a" style="--d:2"></div>
+      <p class="lead a" style="--d:2">Microcredenciales AWS: lanzadas en noviembre de 2025.</p>
+    </div>
+    <div class="row" style="gap:28px">
+      <div class="card c-cyan grow a pop" style="--d:3"><p class="card-num" style="color:var(--cyan)">LAB</p><p class="card-body">Cronometrado, en un <b>entorno AWS real</b></p></div>
+      <div class="card grow a pop" style="--d:4"><p class="card-num"><span class="count" data-to="0">0</span></p><p class="card-body">Preguntas de <b>opción múltiple</b></p></div>
+      <div class="card c-orange grow a pop" style="--d:5"><p class="card-num" style="color:var(--orange)">$<span class="count" data-to="0">0</span></p><p class="card-body"><b>Gratis</b> para todos, sin suscripción</p></div>
+      <div class="card grow a pop" style="--d:6"><p class="card-num" style="color:var(--cream)">✓</p><p class="card-body">Badge verificable en <b>Credly</b></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · CATÁLOGO -->
+<section class="slide">
+  <div class="stars"></div><div class="floor"></div>
+  <div class="content">
+    <div class="head">
+      <p class="eyebrow a" style="--d:0">El catálogo</p>
+      <h2 class="title a left" style="--d:1"><span class="count" data-to="10">0</span> microcredenciales</h2>
+      <div class="bar a" style="--d:2"></div>
+    </div>
+    <div class="row" style="gap:28px">
+      <div class="card grow a" style="--d:3"><p class="card-title pink" style="color:var(--pink)">IA y agentes</p>
+        <p class="card-body">Agentic AI<br>Securing Agent Identities<br>Databases for Agentic AI<br>MLOps</p></div>
+      <div class="card c-cyan grow a" style="--d:4"><p class="card-title" style="color:var(--cyan)">Cloud y operaciones</p>
+        <p class="card-body">Serverless<br>Application Networking<br>Incident Response</p></div>
+      <div class="card c-orange grow a" style="--d:5"><p class="card-title" style="color:var(--orange)">Datos</p>
+        <p class="card-body">Data Streaming<br>Data Lakehouse<br>Data Visualization</p></div>
+    </div>
+    <p class="small a" style="--d:6;margin-top:26px">Todas terminan en “Demonstrated”. Catálogo completo en AWS Skill Builder.</p>
+  </div>
+</section>
+
+<!-- 9 · MI CASO -->
+<section class="slide">
+  <div class="stars"></div><div class="floor"></div>
+  <div class="content">
+    <div class="row" style="gap:80px;height:100%;align-items:center">
+      <div class="col grow">
+        <p class="eyebrow a" style="--d:0">Misión cumplida</p>
+        <h2 class="title a left" style="--d:1;font-size:92px">AWS Agentic AI<br>Demonstrated</h2>
+        <div class="bar a" style="--d:2"></div>
+        <div class="col" style="gap:18px;margin-top:10px">
+          <p class="body a" style="--d:3"><b class="cyan" style="color:var(--cyan)">El reto:</b> [qué escenario te dio el lab]</p>
+          <p class="body a" style="--d:4"><b class="pink" style="color:var(--pink)">Lo que construí:</b> [qué armaste en AWS]</p>
+          <p class="body a" style="--d:5"><b class="orange" style="color:var(--orange)">Lo más difícil:</b> [tu aprendizaje clave]</p>
+        </div>
+      </div>
+      <a class="qr a pop" style="--d:4" href="https://www.credly.com/badges/8ab5d2ff-2d1c-406c-9ec2-601c233ee7e7" target="_blank" rel="noopener">
+        <svg width="380" height="380" viewBox="-3 -3 43 43" aria-label="Código QR del badge en Credly"><rect x="-3" y="-3" width="43" height="43" fill="#FFF1E6"/><path fill="#1A0B2E" d="M0 0h7v1h-7zM9 0h2v1h-2zM14 0h3v1h-3zM21 0h1v1h-1zM26 0h1v1h-1zM30 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM9 1h6v1h-6zM16 1h1v1h-1zM20 1h2v1h-2zM23 1h2v1h-2zM26 1h3v1h-3zM30 1h1v1h-1zM36 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM11 2h1v1h-1zM13 2h1v1h-1zM16 2h1v1h-1zM21 2h3v1h-3zM30 2h1v1h-1zM32 2h3v1h-3zM36 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h2v1h-2zM15 3h1v1h-1zM17 3h1v1h-1zM20 3h1v1h-1zM22 3h6v1h-6zM30 3h1v1h-1zM32 3h3v1h-3zM36 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h3v1h-3zM14 4h6v1h-6zM21 4h1v1h-1zM23 4h1v1h-1zM28 4h1v1h-1zM30 4h1v1h-1zM32 4h3v1h-3zM36 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h2v1h-2zM11 5h5v1h-5zM17 5h1v1h-1zM21 5h1v1h-1zM24 5h2v1h-2zM27 5h2v1h-2zM30 5h1v1h-1zM36 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM30 6h7v1h-7zM8 7h1v1h-1zM10 7h2v1h-2zM13 7h2v1h-2zM17 7h3v1h-3zM21 7h4v1h-4zM27 7h2v1h-2zM0 8h1v1h-1zM2 8h5v1h-5zM9 8h3v1h-3zM15 8h2v1h-2zM21 8h1v1h-1zM24 8h2v1h-2zM27 8h1v1h-1zM30 8h5v1h-5zM1 9h2v1h-2zM5 9h1v1h-1zM9 9h1v1h-1zM14 9h2v1h-2zM18 9h1v1h-1zM20 9h3v1h-3zM24 9h3v1h-3zM28 9h1v1h-1zM31 9h1v1h-1zM35 9h1v1h-1zM3 10h4v1h-4zM9 10h1v1h-1zM11 10h1v1h-1zM15 10h2v1h-2zM19 10h1v1h-1zM21 10h2v1h-2zM26 10h6v1h-6zM33 10h1v1h-1zM35 10h2v1h-2zM0 11h5v1h-5zM7 11h4v1h-4zM15 11h1v1h-1zM18 11h4v1h-4zM23 11h1v1h-1zM27 11h1v1h-1zM29 11h1v1h-1zM31 11h1v1h-1zM33 11h1v1h-1zM36 11h1v1h-1zM1 12h1v1h-1zM5 12h4v1h-4zM11 12h9v1h-9zM22 12h1v1h-1zM24 12h4v1h-4zM29 12h4v1h-4zM34 12h3v1h-3zM0 13h1v1h-1zM2 13h4v1h-4zM7 13h1v1h-1zM19 13h2v1h-2zM23 13h1v1h-1zM26 13h1v1h-1zM28 13h2v1h-2zM31 13h1v1h-1zM35 13h1v1h-1zM0 14h1v1h-1zM3 14h7v1h-7zM11 14h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM25 14h1v1h-1zM27 14h1v1h-1zM30 14h4v1h-4zM36 14h1v1h-1zM1 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM12 15h2v1h-2zM15 15h2v1h-2zM23 15h1v1h-1zM26 15h1v1h-1zM29 15h1v1h-1zM31 15h2v1h-2zM35 15h2v1h-2zM0 16h1v1h-1zM6 16h7v1h-7zM15 16h1v1h-1zM18 16h1v1h-1zM20 16h4v1h-4zM25 16h1v1h-1zM27 16h2v1h-2zM30 16h1v1h-1zM32 16h1v1h-1zM34 16h2v1h-2zM0 17h6v1h-6zM7 17h1v1h-1zM11 17h2v1h-2zM15 17h2v1h-2zM21 17h1v1h-1zM23 17h4v1h-4zM29 17h1v1h-1zM31 17h1v1h-1zM33 17h1v1h-1zM35 17h1v1h-1zM1 18h1v1h-1zM5 18h2v1h-2zM9 18h3v1h-3zM13 18h2v1h-2zM17 18h2v1h-2zM20 18h1v1h-1zM22 18h1v1h-1zM27 18h1v1h-1zM29 18h3v1h-3zM33 18h1v1h-1zM35 18h2v1h-2zM0 19h4v1h-4zM7 19h3v1h-3zM11 19h1v1h-1zM14 19h1v1h-1zM16 19h1v1h-1zM18 19h1v1h-1zM21 19h2v1h-2zM26 19h2v1h-2zM29 19h1v1h-1zM32 19h2v1h-2zM36 19h1v1h-1zM1 20h6v1h-6zM11 20h3v1h-3zM17 20h1v1h-1zM22 20h1v1h-1zM24 20h2v1h-2zM27 20h4v1h-4zM32 20h1v1h-1zM34 20h1v1h-1zM3 21h3v1h-3zM8 21h1v1h-1zM10 21h2v1h-2zM14 21h1v1h-1zM16 21h6v1h-6zM23 21h2v1h-2zM28 21h2v1h-2zM33 21h1v1h-1zM0 22h2v1h-2zM5 22h2v1h-2zM8 22h2v1h-2zM11 22h1v1h-1zM13 22h1v1h-1zM15 22h1v1h-1zM17 22h1v1h-1zM21 22h1v1h-1zM25 22h1v1h-1zM27 22h2v1h-2zM30 22h4v1h-4zM36 22h1v1h-1zM1 23h2v1h-2zM5 23h1v1h-1zM8 23h1v1h-1zM11 23h1v1h-1zM17 23h2v1h-2zM21 23h2v1h-2zM26 23h1v1h-1zM31 23h2v1h-2zM35 23h1v1h-1zM0 24h4v1h-4zM5 24h2v1h-2zM9 24h2v1h-2zM13 24h1v1h-1zM15 24h2v1h-2zM19 24h1v1h-1zM21 24h1v1h-1zM23 24h6v1h-6zM30 24h3v1h-3zM34 24h1v1h-1zM36 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM4 25h2v1h-2zM11 25h1v1h-1zM15 25h1v1h-1zM18 25h1v1h-1zM20 25h4v1h-4zM25 25h1v1h-1zM0 26h1v1h-1zM3 26h5v1h-5zM9 26h4v1h-4zM15 26h3v1h-3zM19 26h1v1h-1zM21 26h2v1h-2zM25 26h3v1h-3zM29 26h3v1h-3zM33 26h4v1h-4zM0 27h1v1h-1zM2 27h1v1h-1zM4 27h2v1h-2zM9 27h1v1h-1zM11 27h5v1h-5zM18 27h6v1h-6zM28 27h2v1h-2zM31 27h2v1h-2zM0 28h1v1h-1zM2 28h1v1h-1zM6 28h2v1h-2zM12 28h6v1h-6zM19 28h2v1h-2zM22 28h1v1h-1zM24 28h11v1h-11zM36 28h1v1h-1zM8 29h2v1h-2zM12 29h2v1h-2zM18 29h2v1h-2zM22 29h2v1h-2zM27 29h2v1h-2zM32 29h2v1h-2zM0 30h7v1h-7zM12 30h1v1h-1zM15 30h2v1h-2zM18 30h1v1h-1zM20 30h1v1h-1zM22 30h1v1h-1zM26 30h1v1h-1zM28 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM34 30h3v1h-3zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h2v1h-2zM12 31h1v1h-1zM15 31h2v1h-2zM19 31h2v1h-2zM23 31h1v1h-1zM26 31h1v1h-1zM28 31h1v1h-1zM32 31h2v1h-2zM35 31h2v1h-2zM0 32h1v1h-1zM2 32h3v1h-3zM6 32h1v1h-1zM8 32h1v1h-1zM11 32h4v1h-4zM18 32h6v1h-6zM25 32h8v1h-8zM34 32h1v1h-1zM36 32h1v1h-1zM0 33h1v1h-1zM2 33h3v1h-3zM6 33h1v1h-1zM8 33h1v1h-1zM10 33h2v1h-2zM13 33h4v1h-4zM21 33h1v1h-1zM23 33h2v1h-2zM27 33h2v1h-2zM30 33h1v1h-1zM32 33h2v1h-2zM36 33h1v1h-1zM0 34h1v1h-1zM2 34h3v1h-3zM6 34h1v1h-1zM8 34h1v1h-1zM10 34h2v1h-2zM17 34h1v1h-1zM20 34h1v1h-1zM25 34h1v1h-1zM28 34h1v1h-1zM34 34h3v1h-3zM0 35h1v1h-1zM6 35h1v1h-1zM12 35h1v1h-1zM16 35h1v1h-1zM18 35h1v1h-1zM21 35h2v1h-2zM26 35h1v1h-1zM28 35h2v1h-2zM32 35h2v1h-2zM36 35h1v1h-1zM0 36h7v1h-7zM8 36h2v1h-2zM11 36h2v1h-2zM14 36h1v1h-1zM17 36h2v1h-2zM24 36h4v1h-4zM29 36h2v1h-2zM32 36h5v1h-5z"/></svg>
+        <p class="qr-label">Escanea y verifica</p>
+        <p class="qr-url">credly.com · mi badge</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · JEFE FINAL: VOUCHER -->
+<section class="slide">
+  <div class="stars"></div><div class="floor"></div>
+  <div class="content">
+    <div class="head" style="margin-bottom:36px">
+      <p class="eyebrow a" style="--d:0">Jefe final</p>
+      <h2 class="title a left" style="--d:1">El voucher: Student Rewards</h2>
+      <div class="bar a" style="--d:2"></div>
+      <p class="body a" style="--d:2">En <b>AWS Builder Center</b>, para estudiantes universitarios de 18+ que verifican su correo institucional.</p>
+    </div>
+    <div class="xp a" style="--d:3;margin-bottom:26px"><i></i></div>
+    <div class="row" style="gap:24px">
+      <div class="card c-soft grow a pop" style="--d:4"><p class="tag t-queue" style="align-self:flex-start">Al verificarte</p><p class="card-title">12 meses</p><p class="card-body">de Skill Builder Premium</p></div>
+      <div class="card c-cyan grow a pop" style="--d:5"><p class="card-num" style="color:var(--cyan)"><span class="count" data-to="7">0</span></p><p class="card-body">badges → <b>$10</b> en créditos AWS</p></div>
+      <div class="card grow a pop" style="--d:6"><p class="card-num"><span class="count" data-to="14">0</span></p><p class="card-body">badges → <b>+$20</b> en créditos</p></div>
+      <div class="card c-orange grow a pop" style="--d:7;box-shadow:0 0 60px rgba(255,162,58,.45)"><p class="card-num" style="color:var(--orange)"><span class="count" data-to="21">0</span></p><p class="card-body">badges → <b>voucher</b> de examen Foundational</p></div>
+    </div>
+    <p class="small a" style="--d:8;margin-top:24px">Foundational = Cloud Practitioner o AI Practitioner. Los badges son de actividad en Builder Center. Revisa los términos vigentes antes de empezar.</p>
+  </div>
+</section>
+
+<!-- 11 · CARD CLASH (accent) -->
+<section class="slide accent" data-accent="1">
+  <div class="content" style="justify-content:center">
+    <p class="a" style="--d:0;font-weight:800;font-size:30px;letter-spacing:8px;text-transform:uppercase;color:#2B0F4C">● Evento en vivo</p>
+    <h2 class="mega a glitch" style="--d:1;color:var(--night);text-shadow:8px 8px 0 #FFE08A;margin-top:20px;font-size:170px">Card Clash:<br>Security Island</h2>
+    <p class="a" style="--d:3;font-size:48px;font-weight:700;color:#2B0F4C;margin-top:36px">Concurso online · 23 nov – 4 dic</p>
+    <p class="a" style="--d:4;font-size:40px;font-weight:500;color:#2B0F4C;margin-top:10px">Premio: un <b style="color:var(--night)">voucher de certificación AWS</b>. Está abierto <b style="color:var(--night)">ahora mismo</b>.</p>
+  </div>
+</section>
+
+<!-- 12 · TU RUTA -->
+<section class="slide">
+  <div class="stars"></div><div class="floor"></div>
+  <div class="content">
+    <div class="head" style="margin-bottom:40px">
+      <p class="eyebrow a" style="--d:0">Press start</p>
+      <h2 class="title a left" style="--d:1">Tu ruta desde hoy</h2>
+      <div class="bar a" style="--d:2"></div>
+    </div>
+    <div class="row" style="gap:48px;justify-content:space-between">
+      <a class="qr a pop" style="--d:3;width:480px" href="https://skillbuilder.aws" target="_blank" rel="noopener">
+        <svg width="300" height="300" viewBox="-3 -3 31 31" aria-label="Código QR de AWS Skill Builder"><rect x="-3" y="-3" width="31" height="31" fill="#FFF1E6"/><path fill="#1A0B2E" d="M0 0h7v1h-7zM9 0h2v1h-2zM16 0h1v1h-1zM18 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM9 1h1v1h-1zM11 1h2v1h-2zM14 1h2v1h-2zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h2v1h-2zM11 2h1v1h-1zM15 2h2v1h-2zM18 2h1v1h-1zM20 2h3v1h-3zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h2v1h-2zM13 3h2v1h-2zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h3v1h-3zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h3v1h-3zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h2v1h-2zM11 5h1v1h-1zM14 5h3v1h-3zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h7v1h-7zM8 7h1v1h-1zM10 7h2v1h-2zM14 7h2v1h-2zM0 8h1v1h-1zM2 8h5v1h-5zM9 8h2v1h-2zM12 8h3v1h-3zM18 8h5v1h-5zM0 9h2v1h-2zM4 9h2v1h-2zM7 9h2v1h-2zM10 9h1v1h-1zM14 9h1v1h-1zM16 9h1v1h-1zM19 9h1v1h-1zM23 9h1v1h-1zM0 10h1v1h-1zM3 10h1v1h-1zM6 10h2v1h-2zM13 10h1v1h-1zM15 10h2v1h-2zM19 10h3v1h-3zM23 10h2v1h-2zM2 11h1v1h-1zM4 11h2v1h-2zM12 11h1v1h-1zM15 11h3v1h-3zM24 11h1v1h-1zM3 12h1v1h-1zM6 12h3v1h-3zM13 12h1v1h-1zM15 12h6v1h-6zM22 12h3v1h-3zM0 13h1v1h-1zM2 13h2v1h-2zM7 13h2v1h-2zM10 13h1v1h-1zM12 13h2v1h-2zM16 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM23 13h1v1h-1zM0 14h1v1h-1zM2 14h1v1h-1zM4 14h1v1h-1zM6 14h2v1h-2zM9 14h2v1h-2zM13 14h3v1h-3zM19 14h3v1h-3zM23 14h2v1h-2zM0 15h1v1h-1zM2 15h1v1h-1zM9 15h2v1h-2zM12 15h1v1h-1zM17 15h4v1h-4zM24 15h1v1h-1zM0 16h1v1h-1zM3 16h1v1h-1zM5 16h3v1h-3zM12 16h9v1h-9zM22 16h1v1h-1zM8 17h3v1h-3zM15 17h2v1h-2zM20 17h2v1h-2zM0 18h7v1h-7zM10 18h3v1h-3zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM22 18h3v1h-3zM0 19h1v1h-1zM6 19h1v1h-1zM8 19h4v1h-4zM14 19h1v1h-1zM16 19h1v1h-1zM20 19h2v1h-2zM24 19h1v1h-1zM0 20h1v1h-1zM2 20h3v1h-3zM6 20h1v1h-1zM8 20h1v1h-1zM11 20h10v1h-10zM22 20h1v1h-1zM0 21h1v1h-1zM2 21h3v1h-3zM6 21h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM14 21h2v1h-2zM17 21h2v1h-2zM20 21h5v1h-5zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h1v1h-1zM8 22h1v1h-1zM13 22h2v1h-2zM16 22h1v1h-1zM21 22h2v1h-2zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h1v1h-1zM11 23h2v1h-2zM14 23h4v1h-4zM19 23h3v1h-3zM24 23h1v1h-1zM0 24h7v1h-7zM8 24h2v1h-2zM13 24h2v1h-2zM18 24h7v1h-7z"/></svg>
+        <p class="qr-label">1 · Crea tu cuenta gratis</p>
+        <p class="qr-url">skillbuilder.aws</p>
+      </a>
+      <a class="qr a pop" style="--d:4;width:480px" href="https://builder.aws.com" target="_blank" rel="noopener">
+        <svg width="300" height="300" viewBox="-3 -3 31 31" aria-label="Código QR de AWS Builder Center"><rect x="-3" y="-3" width="31" height="31" fill="#FFF1E6"/><path fill="#1A0B2E" d="M0 0h7v1h-7zM8 0h1v1h-1zM11 0h3v1h-3zM18 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM9 1h1v1h-1zM11 1h4v1h-4zM16 1h1v1h-1zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h3v1h-3zM13 2h1v1h-1zM15 2h2v1h-2zM18 2h1v1h-1zM20 2h3v1h-3zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h3v1h-3zM13 3h2v1h-2zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM11 4h3v1h-3zM18 4h1v1h-1zM20 4h3v1h-3zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h2v1h-2zM12 5h2v1h-2zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h7v1h-7zM12 7h1v1h-1zM14 7h3v1h-3zM0 8h1v1h-1zM2 8h1v1h-1zM6 8h2v1h-2zM11 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM0 9h1v1h-1zM2 9h3v1h-3zM10 9h2v1h-2zM13 9h1v1h-1zM15 9h1v1h-1zM17 9h3v1h-3zM21 9h1v1h-1zM23 9h2v1h-2zM1 10h4v1h-4zM6 10h1v1h-1zM8 10h1v1h-1zM12 10h1v1h-1zM15 10h2v1h-2zM18 10h2v1h-2zM21 10h2v1h-2zM24 10h1v1h-1zM7 11h3v1h-3zM15 11h1v1h-1zM17 11h1v1h-1zM21 11h1v1h-1zM3 12h1v1h-1zM5 12h3v1h-3zM9 12h4v1h-4zM15 12h1v1h-1zM18 12h2v1h-2zM24 12h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM12 13h1v1h-1zM15 13h2v1h-2zM18 13h2v1h-2zM23 13h2v1h-2zM0 14h11v1h-11zM12 14h1v1h-1zM14 14h2v1h-2zM17 14h1v1h-1zM21 14h2v1h-2zM24 14h1v1h-1zM2 15h2v1h-2zM7 15h1v1h-1zM9 15h1v1h-1zM11 15h2v1h-2zM14 15h1v1h-1zM16 15h2v1h-2zM19 15h3v1h-3zM0 16h2v1h-2zM4 16h1v1h-1zM6 16h1v1h-1zM8 16h2v1h-2zM15 16h6v1h-6zM23 16h1v1h-1zM8 17h1v1h-1zM13 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM24 17h1v1h-1zM0 18h7v1h-7zM8 18h2v1h-2zM11 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM24 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM10 19h1v1h-1zM14 19h3v1h-3zM20 19h1v1h-1zM23 19h2v1h-2zM0 20h1v1h-1zM2 20h3v1h-3zM6 20h1v1h-1zM9 20h1v1h-1zM11 20h2v1h-2zM15 20h6v1h-6zM24 20h1v1h-1zM0 21h1v1h-1zM2 21h3v1h-3zM6 21h1v1h-1zM9 21h1v1h-1zM12 21h2v1h-2zM17 21h1v1h-1zM20 21h1v1h-1zM22 21h2v1h-2zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM12 22h2v1h-2zM16 22h2v1h-2zM19 22h3v1h-3zM23 22h2v1h-2zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h4v1h-4zM14 23h1v1h-1zM16 23h5v1h-5zM0 24h7v1h-7zM8 24h2v1h-2zM12 24h3v1h-3zM16 24h3v1h-3zM21 24h1v1h-1zM24 24h1v1h-1z"/></svg>
+        <p class="qr-label">2 · Activa Student Rewards</p>
+        <p class="qr-url">builder.aws.com</p>
+      </a>
+      <div class="card c-cyan a pop" style="--d:5;width:560px;justify-content:center">
+        <p class="card-num" style="color:var(--cyan)">3</p>
+        <p class="card-title">Elige tu primer nivel</p>
+        <p class="card-body">Juega <b>Cloud Quest</b>, haz <b>SimuLearn</b> o lánzate a una <b>microcredencial</b>. Lo importante es empezar hoy.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 · GRACIAS -->
+<section class="slide sunset">
+  <div class="stars"></div>
+  <div class="sun" style="left:660px;top:330px;width:600px;height:600px"></div>
+  <svg class="skyline" style="bottom:300px;right:auto;left:0"><use href="#skyline"/></svg>
+  <svg class="skyline" style="bottom:300px"><use href="#skyline"/></svg>
+  <div class="floor"></div>
+  <svg class="palm" style="left:-60px;width:560px;height:740px"><use href="#palm"/></svg>
+  <svg class="palm flip" style="left:1480px;width:560px;height:740px;animation-delay:-3s"><use href="#palm"/></svg>
+  <a class="qr a pop" style="--d:4;position:absolute;top:110px;right:128px;z-index:4;width:400px;padding:22px" href="https://opus-level-up-aws.vercel.app" target="_blank" rel="noopener">
+    <svg width="260" height="260" viewBox="-3 -3 35 35" aria-label="Código QR de las diapositivas"><rect x="-3" y="-3" width="35" height="35" fill="#FFF1E6"/><path fill="#1A0B2E" d="M0 0h7v1h-7zM8 0h1v1h-1zM11 0h1v1h-1zM13 0h1v1h-1zM15 0h1v1h-1zM18 0h3v1h-3zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h2v1h-2zM11 1h3v1h-3zM17 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h1v1h-1zM12 2h1v1h-1zM16 2h1v1h-1zM18 2h3v1h-3zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h5v1h-5zM14 3h4v1h-4zM19 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM12 4h1v1h-1zM14 4h7v1h-7zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h3v1h-3zM13 5h1v1h-1zM16 5h4v1h-4zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h3v1h-3zM12 7h1v1h-1zM17 7h2v1h-2zM20 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h3v1h-3zM9 8h1v1h-1zM12 8h2v1h-2zM17 8h4v1h-4zM22 8h1v1h-1zM25 8h1v1h-1zM27 8h2v1h-2zM0 9h1v1h-1zM3 9h3v1h-3zM7 9h4v1h-4zM12 9h3v1h-3zM16 9h1v1h-1zM19 9h4v1h-4zM24 9h1v1h-1zM28 9h1v1h-1zM0 10h3v1h-3zM4 10h3v1h-3zM8 10h2v1h-2zM11 10h3v1h-3zM16 10h1v1h-1zM21 10h2v1h-2zM24 10h1v1h-1zM26 10h2v1h-2zM1 11h1v1h-1zM4 11h1v1h-1zM8 11h1v1h-1zM10 11h1v1h-1zM16 11h1v1h-1zM18 11h5v1h-5zM28 11h1v1h-1zM3 12h6v1h-6zM10 12h1v1h-1zM12 12h1v1h-1zM14 12h2v1h-2zM17 12h2v1h-2zM20 12h1v1h-1zM23 12h1v1h-1zM25 12h2v1h-2zM0 13h2v1h-2zM3 13h3v1h-3zM7 13h1v1h-1zM11 13h2v1h-2zM14 13h3v1h-3zM19 13h1v1h-1zM22 13h1v1h-1zM26 13h3v1h-3zM1 14h1v1h-1zM5 14h4v1h-4zM10 14h1v1h-1zM12 14h2v1h-2zM16 14h6v1h-6zM23 14h1v1h-1zM26 14h3v1h-3zM1 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM9 15h2v1h-2zM12 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM20 15h2v1h-2zM23 15h2v1h-2zM27 15h1v1h-1zM1 16h4v1h-4zM6 16h3v1h-3zM14 16h2v1h-2zM18 16h4v1h-4zM24 16h2v1h-2zM27 16h1v1h-1zM1 17h2v1h-2zM5 17h1v1h-1zM7 17h1v1h-1zM10 17h2v1h-2zM14 17h3v1h-3zM18 17h1v1h-1zM23 17h1v1h-1zM25 17h3v1h-3zM0 18h1v1h-1zM3 18h1v1h-1zM5 18h3v1h-3zM9 18h2v1h-2zM12 18h4v1h-4zM17 18h1v1h-1zM24 18h1v1h-1zM26 18h1v1h-1zM2 19h2v1h-2zM10 19h1v1h-1zM13 19h2v1h-2zM16 19h2v1h-2zM21 19h1v1h-1zM23 19h1v1h-1zM26 19h1v1h-1zM1 20h1v1h-1zM3 20h1v1h-1zM5 20h2v1h-2zM9 20h1v1h-1zM11 20h8v1h-8zM20 20h7v1h-7zM8 21h3v1h-3zM16 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM24 21h5v1h-5zM0 22h7v1h-7zM8 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM16 22h5v1h-5zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM11 23h1v1h-1zM13 23h2v1h-2zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h2v1h-2zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM9 24h1v1h-1zM11 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM20 24h5v1h-5zM26 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM8 25h1v1h-1zM11 25h3v1h-3zM15 25h7v1h-7zM24 25h2v1h-2zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h1v1h-1zM12 26h1v1h-1zM14 26h1v1h-1zM17 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM12 27h2v1h-2zM18 27h1v1h-1zM20 27h1v1h-1zM23 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h1v1h-1zM11 28h3v1h-3zM18 28h3v1h-3zM22 28h1v1h-1zM24 28h1v1h-1zM27 28h1v1h-1z"/></svg>
+    <p class="qr-label" style="font-size:30px">Llévate las slides</p>
+    <p class="qr-url" style="font-size:20px">opus-level-up-aws.vercel.app</p>
+  </a>
+  <div class="content" style="align-items:center;text-align:center">
+    <p class="eyebrow a" style="--d:0">Game over?</p>
+    <h2 class="mega a glitch" style="--d:1;margin-top:20px;transform-origin:center">Esto recién<br>empieza</h2>
+    <div class="a pop" style="--d:3;margin-top:36px"><span class="pill">¿Preguntas?</span></div>
+    <div class="grow"></div>
+    <p class="big a" style="--d:5">Miquel Muñiz</p>
+    <p class="body cream a" style="--d:5">Líder AWS · Club IA ULEAM</p>
+  </div>
+</section>
+
+<div class="scan"></div>
+<div id="hud"><span class="brand">Level up en AWS · opus-level-up-aws.vercel.app</span><span class="count" id="counter">01 / 13</span></div>
+</div>
+</div>
+<div id="help">← → navegar · F pantalla completa</div>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const slides = [...document.querySelectorAll('.slide')];
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  let cur = 0;
+
+  function fit() {
+    const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = `scale(${s})`;
+  }
+  window.addEventListener('resize', fit); fit();
+
+  function countUp(slide) {
+    slide.querySelectorAll('.count').forEach(el => {
+      const to = +el.dataset.to; const dur = 1200; const steps = 30;
+      clearInterval(el._t); clearTimeout(el._d);
+      el.textContent = 0;
+      if (to === 0) return;
+      let k = 0;
+      el._d = setTimeout(() => {
+        el._t = setInterval(() => {
+          k++; const p = k / steps;
+          el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+          if (k >= steps) clearInterval(el._t);
+        }, dur / steps);
+      }, 500);
+    });
+  }
+
+  function show(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides[cur].classList.remove('active');
+    // restart CSS animations
+    const s = slides[i];
+    s.classList.remove('active'); void s.offsetWidth; s.classList.add('active');
+    s.querySelectorAll('.step').forEach(st => st.classList.remove('shown'));
+    cur = i;
+    counter.textContent = String(i + 1).padStart(2, '0') + ' / ' + slides.length;
+    progress.style.width = ((i + 1) / slides.length * 100) + '%';
+    stage.classList.toggle('on-accent', s.dataset.accent === '1');
+    history.replaceState(null, '', '#' + (i + 1));
+    countUp(s);
+  }
+
+  function next() {
+    const pending = slides[cur].querySelector('.step:not(.shown)');
+    if (pending) pending.classList.add('shown'); else show(cur + 1);
+  }
+  function prev() {
+    const shown = [...slides[cur].querySelectorAll('.step.shown')];
+    if (shown.length) shown[shown.length - 1].classList.remove('shown'); else show(cur - 1);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key.toLowerCase() === 'f') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+  document.addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    (e.clientX > window.innerWidth / 2 ? next : prev)();
+  });
+  let tx = null;
+  document.addEventListener('touchstart', e => tx = e.touches[0].clientX, {passive: true});
+  document.addEventListener('touchend', e => {
+    if (tx === null) return; const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 50) (dx < 0 ? next : prev)(); tx = null;
+  });
+
+  const start = parseInt(location.hash.slice(1), 10);
+  show(Number.isFinite(start) ? start - 1 : 0);
+})();
+</script>
+</body>
+</html>
