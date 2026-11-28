@@ -108,6 +108,15 @@ b{color:var(--cream);font-weight:700}
 .card-body{font-size:30px;line-height:1.4;color:var(--soft)}
 .card-meta{font-size:26px;line-height:1.4;color:var(--cyan);font-weight:500}
 
+.refs{display:grid;grid-template-columns:1fr 1fr;gap:18px 36px}
+.ref-h{font-family:var(--display);font-size:34px;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.ref{display:flex;align-items:center;gap:18px;padding:14px 20px;border-radius:16px;background:rgba(42,20,80,.85);border:2px solid #4A2A78;text-decoration:none;transition:border-color .2s,transform .2s}
+.ref:hover{border-color:var(--cyan);transform:translateX(6px)}
+.ref-ic{flex:none;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font:700 22px var(--text);color:var(--night)}
+.ref-t{font-size:24px;line-height:1.25;font-weight:700;color:var(--cream)}
+.ref-m{font-size:19px;color:var(--soft);margin-top:3px}
+.lang{display:inline-block;font-size:15px;font-weight:700;letter-spacing:1px;padding:1px 8px;border-radius:6px;margin-left:8px;vertical-align:2px;background:var(--orange);color:var(--night)}
+.lang.en{background:#8C6BB8;color:var(--cream)}
 .qr{background:var(--cream);border-radius:24px;padding:26px;display:flex;flex-direction:column;align-items:center;gap:14px;
   text-decoration:none;box-shadow:0 0 50px rgba(62,242,255,.35);transition:transform .2s}
 .qr:hover{transform:translateY(-6px)}
@@ -403,9 +412,9 @@ b{color:var(--cream);font-weight:700}
         <h2 class="title a left" style="--d:1;font-size:92px">AWS Agentic AI<br>Demonstrated</h2>
         <div class="bar a" style="--d:2"></div>
         <div class="col" style="gap:18px;margin-top:10px">
-          <p class="body a" style="--d:3"><b class="cyan" style="color:var(--cyan)">El reto:</b> [qué escenario te dio el lab]</p>
-          <p class="body a" style="--d:4"><b class="pink" style="color:var(--pink)">Lo que construí:</b> [qué armaste en AWS]</p>
-          <p class="body a" style="--d:5"><b class="orange" style="color:var(--orange)">Lo más difícil:</b> [tu aprendizaje clave]</p>
+          <p class="body a" style="--d:3"><b class="cyan" style="color:var(--cyan)">El formato:</b> lab cronometrado de 90 min en una cuenta AWS real. Sin opción múltiple: lo resuelves o no.</p>
+          <p class="body a" style="--d:4"><b class="pink" style="color:var(--pink)">Qué evalúa:</b> reparar, conectar y mejorar agentes en Amazon Bedrock. Desde mayo 2026 incluye AgentCore (Runtime, Gateway y Memory).</p>
+          <p class="body a" style="--d:5"><b class="orange" style="color:var(--orange)">Cómo prepararte:</b> la serie oficial <i>Your Guide to the AWS Agentic AI Microcredential</i> de AWS Events (links en la slide 13).</p>
         </div>
       </div>
       <a class="qr a pop" style="--d:4" href="https://www.credly.com/badges/8ab5d2ff-2d1c-406c-9ec2-601c233ee7e7" target="_blank" rel="noopener">
@@ -477,7 +486,36 @@ b{color:var(--cream);font-weight:700}
   </div>
 </section>
 
-<!-- 13 · GRACIAS -->
+<!-- 13 · SIDE QUESTS (references) -->
+<section class="slide">
+  <div class="stars"></div><div class="floor"></div>
+  <div class="content">
+    <div class="head" style="margin-bottom:30px">
+      <p class="eyebrow a" style="--d:0">Side quests · material para seguir subiendo de nivel</p>
+      <h2 class="title a left" style="--d:1">Videos y lecturas 2026</h2>
+    </div>
+    <div class="refs">
+      <div class="col" style="gap:14px">
+        <p class="ref-h a" style="--d:2;color:var(--pink)">Microcredenciales</p>
+        <a class="ref a" style="--d:3" href="https://www.youtube.com/watch?v=igT5DnaEzEk" target="_blank" rel="noopener"><span class="ref-ic" style="background:var(--pink)">▶</span><span><p class="ref-t">AWS Microcredentials<span class="lang en">EN</span></p><p class="ref-m">Amazon Web Services · YouTube</p></span></a>
+        <a class="ref a" style="--d:4" href="https://www.youtube.com/shorts/Afx1FKRaxCE" target="_blank" rel="noopener"><span class="ref-ic" style="background:var(--pink)">▶</span><span><p class="ref-t">¡AWS tiene certificaciones prácticas GRATIS!<span class="lang">ES</span></p><p class="ref-m">midudev · YouTube Shorts</p></span></a>
+        <a class="ref a" style="--d:5" href="https://www.youtube.com/watch?v=7rWcoyMNmO8" target="_blank" rel="noopener"><span class="ref-ic" style="background:var(--pink)">▶</span><span><p class="ref-t">Your Guide to the AWS Agentic AI Microcredential (E4)<span class="lang en">EN</span></p><p class="ref-m">AWS Events · demo y tips</p></span></a>
+        <a class="ref a" style="--d:6" href="https://www.youtube.com/watch?v=MBfOmzaanxs" target="_blank" rel="noopener"><span class="ref-ic" style="background:var(--pink)">▶</span><span><p class="ref-t">Your Guide to AWS Serverless Microcredential (S1E3)<span class="lang en">EN</span></p><p class="ref-m">AWS Events · Lambda, API Gateway, WAF</p></span></a>
+        <a class="ref a" style="--d:7" href="https://builder.aws.com/content/3LT9kPgVdKzZa7WCA4PIjWxuDZT/i-took-all-10-aws-microcredentials-heres-my-honest-feedback-on-each-one" target="_blank" rel="noopener"><span class="ref-ic" style="background:var(--cyan)">✎</span><span><p class="ref-t">Hice las 10 microcredenciales: opinión honesta<span class="lang en">EN</span></p><p class="ref-m">AWS Builder Center · artículo</p></span></a>
+      </div>
+      <div class="col" style="gap:14px">
+        <p class="ref-h a" style="--d:3;color:var(--cyan)">Voucher y Student Rewards</p>
+        <a class="ref a" style="--d:4" href="https://www.youtube.com/watch?v=R8wPxb84tzQ" target="_blank" rel="noopener"><span class="ref-ic" style="background:var(--pink)">▶</span><span><p class="ref-t">AWS Student Rewards 2026: Skill Builder gratis + créditos + voucher<span class="lang">ES</span></p><p class="ref-m">Camila Vinza · paso a paso</p></span></a>
+        <a class="ref a" style="--d:5" href="https://www.youtube.com/watch?v=O9ZzyUKHGTQ" target="_blank" rel="noopener"><span class="ref-ic" style="background:var(--pink)">▶</span><span><p class="ref-t">FREE AWS Student Certification Voucher + 1 Year Skill Builder<span class="lang en">EN</span></p><p class="ref-m">Cloud Guru Amit · YouTube</p></span></a>
+        <a class="ref a" style="--d:6" href="https://builder.aws.com/content/3I1qkUtKhwU6K1VaGkfYRwtbz3o/introducing-student-rewards-on-aws-builder-center" target="_blank" rel="noopener"><span class="ref-ic" style="background:var(--cyan)">✎</span><span><p class="ref-t">Introducing Student Rewards on AWS Builder Center<span class="lang en">EN</span></p><p class="ref-m">AWS · anuncio oficial</p></span></a>
+        <a class="ref a" style="--d:7" href="https://aws.amazon.com/blogs/training-and-certification/microcredentials-from-aws-are-now-free-heres-why-that-matters/" target="_blank" rel="noopener"><span class="ref-ic" style="background:var(--cyan)">✎</span><span><p class="ref-t">Microcredentials from AWS are now free<span class="lang en">EN</span></p><p class="ref-m">AWS Training & Certification Blog</p></span></a>
+      </div>
+    </div>
+    <p class="small a" style="--d:8;margin-top:22px;color:var(--soft)">Todos los links son clickeables en <b style="color:var(--cyan)">opus-level-up-aws.vercel.app/#13</b></p>
+  </div>
+</section>
+
+<!-- 14 · GRACIAS -->
 <section class="slide sunset">
   <div class="stars"></div>
   <div class="sun" style="left:660px;top:330px;width:600px;height:600px"></div>
@@ -502,7 +540,7 @@ b{color:var(--cream);font-weight:700}
 </section>
 
 <div class="scan"></div>
-<div id="hud"><span class="brand">Level up en AWS · opus-level-up-aws.vercel.app</span><span class="count" id="counter">01 / 13</span></div>
+<div id="hud"><span class="brand">Level up en AWS · opus-level-up-aws.vercel.app</span><span class="count" id="counter">01 / 14</span></div>
 </div>
 </div>
 <div id="help">← → navegar · F pantalla completa</div>
