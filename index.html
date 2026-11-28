@@ -21,8 +21,23 @@ body{font-family:var(--text);color:var(--cream);-webkit-font-smoothing:antialias
 a{color:inherit}
 
 /* ---------- stage (1920x1080 scaled to fit) ---------- */
-#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-#stage{position:relative;width:1920px;height:1080px;flex:none;transform-origin:center center;overflow:hidden;background:var(--night)}
+#viewport{position:fixed;inset:0;overflow:hidden;touch-action:pan-y}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--night)}
+/* fullscreen button */
+#fs{position:fixed;right:16px;top:16px;z-index:20;width:48px;height:48px;border-radius:12px;border:2px solid rgba(62,242,255,.5);
+  background:rgba(26,11,46,.75);color:var(--cyan);display:grid;place-items:center;cursor:pointer;opacity:.55;transition:opacity .2s,box-shadow .2s;backdrop-filter:blur(4px)}
+#fs:hover{opacity:1;box-shadow:0 0 24px rgba(62,242,255,.6)}
+#fs svg{width:24px;height:24px}
+#fs .ic-exit{display:none} body.is-fs #fs .ic-enter{display:none} body.is-fs #fs .ic-exit{display:block}
+/* laser pointer */
+@media (pointer:fine){ body.laser, body.laser *{cursor:none!important} body.laser #fs, body.laser #fs *, body.laser a, body.laser a *{cursor:pointer!important} }
+#laser{position:fixed;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;pointer-events:none;z-index:30;
+  background:radial-gradient(circle,#fff 0 18%,#FF2A4F 35%,rgba(255,42,79,.0) 72%);box-shadow:0 0 14px 6px rgba(255,42,79,.75),0 0 40px 14px rgba(255,61,139,.35);
+  opacity:0;transition:opacity .2s}
+body.laser #laser.on{opacity:1}
+.trail{position:fixed;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;pointer-events:none;z-index:29;background:#FF2A4F;
+  box-shadow:0 0 10px 3px rgba(255,42,79,.6);animation:trail .45s ease-out forwards}
+@keyframes trail{to{opacity:0;transform:scale(.2)}}
 
 .slide{position:absolute;inset:0;padding:120px 128px 150px;display:flex;flex-direction:column;
   opacity:0;visibility:hidden;transition:opacity .5s ease, visibility 0s linear .5s;
@@ -251,7 +266,7 @@ b{color:var(--cream);font-weight:700}
         <p class="eyebrow a" style="--d:0">Player 1</p>
         <h2 class="title a left" style="--d:1">Miquel<br>Muñiz</h2>
         <div class="bar a" style="--d:2"></div>
-        <p class="lead a" style="--d:3">Líder AWS del Club IA ULEAM.<br>Este es mi <b>inventario real</b> en AWS Skill Builder.</p>
+        <p class="lead a" style="--d:3">Líder del AWS Student Builder Group de la ULEAM.<br>Este es mi <b>inventario real</b> en AWS Skill Builder.</p>
       </div>
       <div class="col grow" style="gap:18px;justify-content:center">
         <div class="card c-cyan a left" style="--d:2;flex-direction:row;align-items:center;gap:26px;padding:26px 32px">
@@ -561,14 +576,6 @@ b{color:var(--cream);font-weight:700}
   </div>
 </section>
 
-f-t">FREE AWS Student Certification Voucher + 1 Year Skill Builder<span class="lang en">EN</span></p><p class="ref-m">Cloud Guru Amit · YouTube</p></span></a>
-        <a class="ref a" style="--d:6" href="https://builder.aws.com/content/3I1qkUtKhwU6K1VaGkfYRwtbz3o/introducing-student-rewards-on-aws-builder-center" target="_blank" rel="noopener"><span class="ref-ic" style="background:var(--cyan)">✎</span><span><p class="ref-t">Introducing Student Rewards on AWS Builder Center<span class="lang en">EN</span></p><p class="ref-m">AWS · anuncio oficial</p></span></a>
-        <a class="ref a" style="--d:7" href="https://aws.amazon.com/blogs/training-and-certification/microcredentials-from-aws-are-now-free-heres-why-that-matters/" target="_blank" rel="noopener"><span class="ref-ic" style="background:var(--cyan)">✎</span><span><p class="ref-t">Microcredentials from AWS are now free<span class="lang en">EN</span></p><p class="ref-m">AWS Training & Certification Blog</p></span></a>
-      </div>
-    </div>
-    <p class="small a" style="--d:8;margin-top:22px;color:var(--soft)">Todos los links son clickeables en <b style="color:var(--cyan)">opus-level-up-aws.vercel.app/#13</b></p>
-  </div>
-</section>
 
 <!-- 15 · GRACIAS -->
 <section class="slide sunset">
@@ -603,7 +610,12 @@ f-t">FREE AWS Student Certification Voucher + 1 Year Skill Builder<span class="l
 <div id="hud"><span class="brand">Level up en AWS · opus-level-up-aws.vercel.app</span><span class="count" id="counter">01 / 15</span></div>
 </div>
 </div>
-<div id="help">← → navegar · F pantalla completa</div>
+<button id="fs" type="button" aria-label="Pantalla completa" title="Pantalla completa (F)">
+  <svg class="ic-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  <svg class="ic-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+</button>
+<div id="laser"></div>
+<div id="help">← → navegar · F pantalla completa · L láser</div>
 
 <script>
 (() => {
@@ -613,11 +625,53 @@ f-t">FREE AWS Student Certification Voucher + 1 Year Skill Builder<span class="l
   const progress = document.getElementById('progress');
   let cur = 0;
 
+  const vp = document.getElementById('viewport');
   function fit() {
-    const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-    stage.style.transform = `scale(${s})`;
+    const w = vp.clientWidth, h = vp.clientHeight;
+    const s = Math.min(w / 1920, h / 1080);
+    const x = (w - 1920 * s) / 2, y = (h - 1080 * s) / 2;
+    stage.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
   }
-  window.addEventListener('resize', fit); fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', () => setTimeout(fit, 200));
+  if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+  fit();
+
+  // fullscreen toggle
+  const fsBtn = document.getElementById('fs');
+  const root = document.documentElement;
+  const canFs = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  function toggleFs() {
+    if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+  }
+  if (!canFs) fsBtn.style.display = 'none';
+  fsBtn.addEventListener('click', e => { e.stopPropagation(); toggleFs(); });
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => {
+    document.body.classList.toggle('is-fs', !!fsEl());
+    fsBtn.title = fsEl() ? 'Salir de pantalla completa (F)' : 'Pantalla completa (F)';
+    setTimeout(fit, 100);
+  }));
+
+  // laser pointer (mouse / pen only)
+  const laser = document.getElementById('laser');
+  let lastTrail = 0;
+  if (matchMedia('(pointer:fine)').matches) document.body.classList.add('laser');
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch' || !document.body.classList.contains('laser')) return;
+    laser.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+    laser.classList.add('on');
+    const now = performance.now();
+    if (now - lastTrail > 16) {
+      lastTrail = now;
+      const t = document.createElement('div'); t.className = 'trail';
+      t.style.left = e.clientX + 'px'; t.style.top = e.clientY + 'px';
+      document.body.appendChild(t); t.addEventListener('animationend', () => t.remove());
+    }
+  });
+  document.addEventListener('pointerleave', () => laser.classList.remove('on'));
+  document.documentElement.addEventListener('mouseleave', () => laser.classList.remove('on'));
 
   function countUp(slide) {
     slide.querySelectorAll('.count').forEach(el => {
@@ -665,12 +719,11 @@ f-t">FREE AWS Student Certification Voucher + 1 Year Skill Builder<span class="l
     else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
     else if (e.key === 'Home') show(0);
     else if (e.key === 'End') show(slides.length - 1);
-    else if (e.key.toLowerCase() === 'f') {
-      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-    }
+    else if (e.key.toLowerCase() === 'f' && canFs) toggleFs();
+    else if (e.key.toLowerCase() === 'l') { document.body.classList.toggle('laser'); laser.classList.remove('on'); }
   });
   document.addEventListener('click', e => {
-    if (e.target.closest('a')) return;
+    if (e.target.closest('a, button')) return;
     (e.clientX > window.innerWidth / 2 ? next : prev)();
   });
   let tx = null;

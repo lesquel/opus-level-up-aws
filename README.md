@@ -9,7 +9,8 @@ Speaker: Miquel Muñiz, Lead of the AWS Student Builder Group at ULEAM · [Linke
 ## Controls
 
 - `←` `→`, space, click or swipe to navigate
-- `F` toggles fullscreen
+- `F` or the top-right button toggles fullscreen
+- `L` toggles the laser pointer (on by default with a mouse)
 - `#N` in the URL opens slide N
 
 ## Run locally
