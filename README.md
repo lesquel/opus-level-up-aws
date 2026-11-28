@@ -4,7 +4,7 @@ Slides for the talk given at **AI Stream Talks · Club IA ULEAM** (Saturday, Nov
 
 **Live:** https://opus-level-up-aws.vercel.app
 
-Speaker: Miquel Muñiz, AWS Lead at Club IA ULEAM · [LinkedIn](https://www.linkedin.com/in/soquel1319)
+Speaker: Miquel Muñiz, Lead of the AWS Student Builder Group at ULEAM · [LinkedIn](https://www.linkedin.com/in/soquel1319)
 
 ## Controls
 
